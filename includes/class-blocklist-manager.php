@@ -90,14 +90,17 @@ class Blocklist_Manager {
 	/**
 	 * Returns default plugin settings.
 	 *
+	 * Default message strings are stored empty here so translation functions are
+	 * never invoked before the `init` hook (WordPress 6.7+ compliance).
+	 *
 	 * @since 2.0.0
 	 *
 	 * @return array Default settings array.
 	 */
 	public static function get_default_settings() {
 		return array(
-			'blocked_email_message'  => __( 'This email address is not allowed for submission.', 'advanced-form-blocker' ),
-			'blocked_domain_message' => __( 'Submissions from this email domain are not allowed.', 'advanced-form-blocker' ),
+			'blocked_email_message'  => '',
+			'blocked_domain_message' => '',
 			'match_subdomains'       => true,
 			'enable_api'             => false,
 			'allow_query_key_auth'   => false,
@@ -113,6 +116,24 @@ class Blocklist_Manager {
 				'wp_comments'      => false,
 			),
 		);
+	}
+
+	/**
+	 * Returns the translated default validation message for a given block reason.
+	 *
+	 * Must only be called on or after the `init` hook.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $reason Block reason ('email' or 'domain').
+	 * @return string Default message string.
+	 */
+	public static function get_default_message( $reason ) {
+		if ( 'domain' === $reason ) {
+			return __( 'Submissions from this email domain are not allowed.', 'advanced-form-blocker' );
+		}
+
+		return __( 'This email address is not allowed for submission.', 'advanced-form-blocker' );
 	}
 
 	/**
@@ -624,12 +645,12 @@ class Blocklist_Manager {
 	 * @return string Error message string.
 	 */
 	public function get_blocked_message( $reason, $email_address = '', $context = '' ) {
-		$defaults = self::get_default_settings();
-
 		if ( 'domain' === $reason ) {
-			$message = (string) $this->get_setting( 'blocked_domain_message', $defaults['blocked_domain_message'] );
+			$stored  = (string) $this->get_setting( 'blocked_domain_message', '' );
+			$message = '' !== trim( $stored ) ? $stored : self::get_default_message( 'domain' );
 		} else {
-			$message = (string) $this->get_setting( 'blocked_email_message', $defaults['blocked_email_message'] );
+			$stored  = (string) $this->get_setting( 'blocked_email_message', '' );
+			$message = '' !== trim( $stored ) ? $stored : self::get_default_message( 'email' );
 		}
 
 		/**

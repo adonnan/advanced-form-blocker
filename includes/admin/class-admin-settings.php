@@ -662,7 +662,7 @@ class Admin_Settings {
 									type="text"
 									id="advfb_blocked_email_message"
 									name="<?php echo esc_attr( $option_name ); ?>[blocked_email_message]"
-									value="<?php echo esc_attr( $settings['blocked_email_message'] ); ?>"
+									value="<?php echo esc_attr( '' !== trim( (string) $settings['blocked_email_message'] ) ? $settings['blocked_email_message'] : Blocklist_Manager::get_default_message( 'email' ) ); ?>"
 									class="large-text"
 								/>
 								<p class="description"><?php esc_html_e( 'Displayed when a submitted email matches a specific blocked email address.', 'advanced-form-blocker' ); ?></p>
@@ -677,7 +677,7 @@ class Admin_Settings {
 									type="text"
 									id="advfb_blocked_domain_message"
 									name="<?php echo esc_attr( $option_name ); ?>[blocked_domain_message]"
-									value="<?php echo esc_attr( $settings['blocked_domain_message'] ); ?>"
+									value="<?php echo esc_attr( '' !== trim( (string) $settings['blocked_domain_message'] ) ? $settings['blocked_domain_message'] : Blocklist_Manager::get_default_message( 'domain' ) ); ?>"
 									class="large-text"
 								/>
 								<p class="description"><?php esc_html_e( 'Displayed when a submitted email matches a blocked domain or wildcard rule.', 'advanced-form-blocker' ); ?></p>

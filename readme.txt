@@ -103,4 +103,4 @@ Call `advfb_plugin()->check_email( $email, 'my_custom_form' )` inside your form'
 == Upgrade Notice ==
 
 = 2.0.0 =
-Major release prepared for the WordPress.org Plugin Directory! Adds support for 8 form integrations, an in-admin blocklist editor, subdomain/wildcard blocking, database storage, and hardened REST API header authentication. Existing v1.0.0 GitHub users: note that the main plugin file was renamed to `advanced-form-blocker.php` — please reactivate the plugin after updating; your existing blocklist, messages, and API key migrate automatically.
+Adds 8 form integrations, in-admin blocklist editor, subdomain/wildcard rules, database storage, and REST API header auth. Upgrading from v1.0.0? Reactivate after updating; your existing list, messages, and API key migrate automatically.

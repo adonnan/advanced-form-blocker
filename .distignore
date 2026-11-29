@@ -16,6 +16,8 @@
 /SECURITY.md
 /CHANGELOG.md
 /.phpunit.result.cache
+/build
+/dist
 *.zip
 *.log
 .DS_Store

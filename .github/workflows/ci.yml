@@ -1,0 +1,68 @@
+name: CI — Lint, WPCS, Tests & Plugin Check
+
+on:
+  push:
+    branches: [ main, "feat/**" ]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    name: PHP ${{ matrix.php }} Lint & PHPUnit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '7.4', '8.0', '8.2', '8.4' ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: PHP syntax lint
+        run: composer run lint
+
+      - name: Run PHPUnit tests
+        run: composer run test
+
+  coding-standards:
+    name: WordPress Coding Standards (WPCS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHPCS
+        run: composer run phpcs
+
+  plugin-check:
+    name: WordPress Plugin Check (PCP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare clean distribution directory
+        run: |
+          mkdir -p /tmp/pcp-build
+          rsync -rc --exclude-from='.distignore' ./ /tmp/pcp-build/
+
+      - name: Run Official WordPress Plugin Check
+        uses: WordPress/plugin-check-action@v1
+        with:
+          slug: advanced-form-blocker
+          build-dir: /tmp/pcp-build
+          strict: true

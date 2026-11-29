@@ -1,0 +1,38 @@
+name: Release & Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    name: Package Release & Deploy to WordPress.org SVN
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build clean release zip
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p /tmp/release/advanced-form-blocker
+          rsync -rc --exclude-from='.distignore' ./ /tmp/release/advanced-form-blocker/
+          (cd /tmp/release && zip -rq "$GITHUB_WORKSPACE/advanced-form-blocker-${VERSION}.zip" advanced-form-blocker)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: advanced-form-blocker-*.zip
+
+      - name: Deploy to WordPress.org Plugin Directory
+        if: ${{ vars.WPORG_DEPLOY_ENABLED == 'true' }}
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SLUG: advanced-form-blocker
+          ASSETS_DIR: .wordpress-org
